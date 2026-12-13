@@ -1,0 +1,27 @@
+{
+  "name": "GEO LAB 8 — Интерактивная географическая лаборатория",
+  "short_name": "GEO LAB 8",
+  "description": "Интерактивная географическая лаборатория для учащихся 8 классов Казахстана",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A3D62",
+  "theme_color": "#0A3D62",
+  "lang": "ru",
+  "categories": ["education", "reference"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

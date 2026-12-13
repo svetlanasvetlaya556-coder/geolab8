@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0A3D62">
+<meta name="description" content="GEO LAB 8 — интерактивная географическая лаборатория для учащихся 8 классов Казахстана">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GEO LAB 8">
+<title>GEO LAB 8 — Исследуй. Анализируй. Применяй.</title>
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1><span class="logo-icon">🌍</span> GEO LAB 8</h1>
+  <div class="header-subtitle">Исследуй. Анализируй. Применяй.</div>
+  <div class="header-xp" id="headerXp">⭐ 0 XP</div>
+  <div class="online-status" id="onlineStatus">● онлайн</div>
+</header>
+
+<div class="screen active" id="screen-home">
+  <div class="hero">
+    <h2>Привет, исследователь! 👋</h2>
+    <div class="hero-slogan">«Исследуй. Анализируй. Применяй.»</div>
+    <p>Добро пожаловать в GEO LAB 8 — интерактивную географическую лабораторию. Здесь ты изучишь литосферу, атмосферу и гидросферу Казахстана.</p>
+    <button class="btn-primary" onclick="App.goToLabs()">🔬 Начать исследование</button>
+    <button class="btn-secondary" onclick="App.continueLast()" id="continueBtn" style="display:none">▶ Продолжить миссию</button>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Твой прогресс</div>
+    <div class="progress-bar"><div class="progress-fill" id="homeProgress" style="width:0%"></div></div>
+    <div class="progress-text">
+      <span id="homeProgressText">Пройдено 0 из 23 миссий</span>
+      <span id="homeProgressPct">0%</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🏆 Последние достижения</div>
+    <div id="homeAchievements" style="font-size:14px;color:var(--text-light)">Завершай миссии, чтобы получать достижения!</div>
+  </div>
+  <div class="card" id="homePendingCard" style="display:none;background:#FFF8E1;border-color:var(--warning)">
+    <div class="card-title" style="color:#5D4037">📤 Непредставленные отчёты</div>
+    <div id="homePendingCount" style="font-size:14px;color:#5D4037"></div>
+    <button class="btn-secondary" style="margin-top:8px;color:#5D4037;border-color:#5D4037" onclick="App.navigate('reports')">Открыть журнал</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-labs">
+  <h2 class="section-title">🔬 Каталог лабораторий</h2>
+  <div class="section-tabs">
+    <div class="section-tab active" data-section="all" onclick="App.filterSection('all')">📚 Все <span class="badge" id="badgeAll">23</span></div>
+    <div class="section-tab" data-section="litho" onclick="App.filterSection('litho')">🪨 Литосфера <span class="badge" id="badgeLitho">10</span></div>
+    <div class="section-tab" data-section="atmo" onclick="App.filterSection('atmo')">🌤️ Атмосфера <span class="badge" id="badgeAtmo">6</span></div>
+    <div class="section-tab" data-section="hydro" onclick="App.filterSection('hydro')">🌊 Гидросфера <span class="badge" id="badgeHydro">7</span></div>
+  </div>
+  <div id="labsList"></div>
+</div>
+
+<div class="screen" id="screen-mission">
+  <button class="back-btn" onclick="App.goToLabs()">← Назад к лабораториям</button>
+  <div id="missionOverview"></div>
+</div>
+
+<div class="screen" id="screen-route">
+  <button class="back-btn" onclick="App.backToMission()">← Назад</button>
+  <div class="mission-stage">
+    <span class="stage-label">Этап 2</span>
+    <div class="stage-title">Выбери свой маршрут</div>
+    <div class="stage-text">Все маршруты ведут к одной цели — но отличаются уровнем поддержки и сложности.</div>
+  </div>
+  <div id="routeOptions"></div>
+  <button class="btn-primary" onclick="App.startMission()" id="startMissionBtn" disabled>Начать миссию</button>
+</div>
+
+<div class="screen" id="screen-activity">
+  <button class="back-btn" onclick="App.confirmExit()">← Выйти из миссии</button>
+  <div class="mission-progress" id="missionProgress"></div>
+  <div id="activityContent"></div>
+</div>
+
+<div class="screen" id="screen-result"><div id="resultContent"></div></div>
+
+<div class="screen" id="screen-ref">
+  <h2 class="section-title">📖 Географический справочник</h2>
+  <div id="refList"></div>
+</div>
+
+<div class="screen" id="screen-ach">
+  <h2 class="section-title">🏆 Мои достижения</h2>
+  <div id="achList"></div>
+</div>
+
+<div class="screen" id="screen-reports">
+  <h2 class="section-title">📋 Мои отчёты</h2>
+  <div class="report-tabs">
+    <div class="report-tab active" data-tab="all" onclick="Reports.switchTab('all')">Все</div>
+    <div class="report-tab" data-tab="pending" onclick="Reports.switchTab('pending')">К отправке</div>
+    <div class="report-tab" data-tab="sent" onclick="Reports.switchTab('sent')">Отправленные</div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+    <button class="btn-secondary" style="flex:1;margin:0;min-width:120px" onclick="Reports.downloadAll()">📥 Скачать все (TXT)</button>
+    <button class="btn-secondary" style="flex:1;margin:0;min-width:120px" onclick="Reports.sendPending()">📤 Отправить все</button>
+  </div>
+  <div id="reportsList"></div>
+</div>
+
+<div class="screen" id="screen-profile">
+  <div class="profile-avatar" id="profileAvatar">🧭</div>
+  <div class="profile-name" id="profileName">Исследователь</div>
+  <div class="profile-role">Ученик 8 класса · GEO LAB 8</div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value" id="statXp">0</div><div class="stat-label">Опыт XP</div></div>
+    <div class="stat-card"><div class="stat-value" id="statMissions">0</div><div class="stat-label">Миссий</div></div>
+    <div class="stat-card"><div class="stat-value" id="statAch">0</div><div class="stat-label">Достижений</div></div>
+    <div class="stat-card"><div class="stat-value" id="statReports">0</div><div class="stat-label">Отчётов</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">👤 Псевдоним (код ученика)</div>
+    <input type="text" class="text-input" id="profileNameInput" placeholder="Например: Арлан_8А" maxlength="30">
+    <div style="font-size:11px;color:var(--text-light);margin-top:6px">Используй код, согласованный с учителем</div>
+    <button class="btn-primary" style="margin-top:10px" onclick="App.saveProfile()">Сохранить</button>
+  </div>
+  <div class="card">
+    <div class="card-title">🏫 Класс</div>
+    <input type="text" class="text-input" id="profileClassInput" placeholder="Например: 8А" maxlength="10">
+    <button class="btn-primary" style="margin-top:10px" onclick="App.saveClass()">Сохранить</button>
+  </div>
+  <div class="card">
+    <div class="card-title">⚙️ Настройки</div>
+    <button class="btn-secondary" onclick="App.exportCSV()">📥 Экспорт сводки (CSV)</button>
+    <button class="btn-secondary btn-danger" onclick="App.resetProgress()">🗑 Сбросить прогресс</button>
+  </div>
+  <div class="card" style="background:#F8F9FA;text-align:center;font-size:12px;color:var(--text-light)">
+    <div>GEO LAB 8 · версия 4.3</div>
+    <div style="margin-top:4px">Автор: Ломакина С.С., учитель географии</div>
+    <div style="margin-top:4px">📧 Отчёты: svetik.lighting@mail.ru</div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <div class="nav-item active" data-screen="home" onclick="App.navigate('home')">
+    <div class="nav-icon">🏠</div><div>Главная</div>
+  </div>
+  <div class="nav-item" data-screen="labs" onclick="App.navigate('labs')">
+    <div class="nav-icon">🔬</div><div>Лаборатории</div>
+  </div>
+  <div class="nav-item" data-screen="reports" onclick="App.navigate('reports')">
+    <div class="nav-icon">📋</div><div>Отчёты</div>
+  </div>
+  <div class="nav-item" data-screen="ach" onclick="App.navigate('ach')">
+    <div class="nav-icon">🏆</div><div>Достижения</div>
+  </div>
+  <div class="nav-item" data-screen="profile" onclick="App.navigate('profile')">
+    <div class="nav-icon">👤</div><div>Профиль</div>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="content.js"></script>
+<script src="app.js"></script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js')
+      .then(function(reg) { console.log('SW зарегистрирован:', reg.scope); })
+      .catch(function(err) { console.log('SW ошибка:', err); });
+  });
+}
+</script>
+
+</body>
+</html>
